@@ -11,7 +11,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t deepakthakur10/etp:${BUILD_NUMBER} .'
+                bat 'docker build -t deepakthakur10/etp:%BUILD_NUMBER% .'
             }
         }
 
@@ -23,9 +23,9 @@ pipeline {
                     passwordVariable: 'DOCKER_PASS'
                 )]) {
 
-                    sh '''
-                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
-                    docker push deepakthakur10/etp:${BUILD_NUMBER}
+                    bat '''
+                    docker login -u %DOCKER_USER% -p %DOCKER_PASS%
+                    docker push deepakthakur10/etp:%BUILD_NUMBER%
                     '''
                 }
             }
@@ -33,10 +33,8 @@ pipeline {
 
         stage('Deploy to Docker Swarm') {
             steps {
-                sh '''
-                docker service update \
-                --image deepakthakur10/etp:${BUILD_NUMBER} \
-                --force etp
+                bat '''
+                docker service update --image deepakthakur10/etp:%BUILD_NUMBER% --force etp
                 '''
             }
         }
